@@ -1,9 +1,9 @@
 {
-  "checked_at": "2026-12-12T02:08+05:30",
+  "checked_at": "2026-12-13T00:56+05:30",
   "timezone": "Asia/Kolkata",
   "source_count": 15,
   "available_count": 5,
-  "changed_count": 3,
+  "changed_count": 1,
   "unavailable_count": 10,
   "overall_status": "review_required",
   "important_note": "यह रिपोर्ट केवल सरकारी स्रोतों की उपलब्धता और पेज-सामग्री में बदलाव जाँचती है। पात्रता, लाभ, दस्तावेज़ और आवेदन नियम तभी सत्यापित माने जाएँ जब संबंधित नवीनतम आधिकारिक दिशानिर्देश की मानवीय समीक्षा पूरी हो।",
@@ -89,7 +89,7 @@
       "eligibility_review": "manual_official_guideline_review_required",
       "http_status": 200,
       "final_url": "https://scholarships.gov.in/",
-      "content_hash": "68b6be5ae8018d1f01973b3bc189ba84ac368b3472cb80178d60f71ce70deea8",
+      "content_hash": "330d2bc2c7a75bcae92ec705b9e0866db3a75ad198c9c6bf57399e1e0ab4b641",
       "bytes_checked": 110344,
       "content_type": "text/html;charset=UTF-8",
       "availability": "available",
@@ -149,9 +149,9 @@
       "bytes_checked": 138040,
       "content_type": "text/html; charset=UTF-8",
       "availability": "available",
-      "change_detected": true,
+      "change_detected": false,
       "first_baseline": false,
-      "source_change_review": "review_required",
+      "source_change_review": "no_content_change_detected",
       "last_content_change_at": null
     },
     {
@@ -205,9 +205,9 @@
       "bytes_checked": 123501,
       "content_type": "text/html",
       "availability": "available",
-      "change_detected": true,
+      "change_detected": false,
       "first_baseline": false,
-      "source_change_review": "review_required",
+      "source_change_review": "no_content_change_detected",
       "last_content_change_at": null
     },
     {
