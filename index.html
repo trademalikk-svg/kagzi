@@ -243,6 +243,35 @@ img,video,canvas,iframe{max-width:100%}
 /* Keep the separate Document Studio hidden; PDF and Photo Studio are now public. */
 #document-studio{display:none!important}
 </style>
+
+<style id="kagzi-temporary-focus-mode">
+/* Temporary public homepage focus: Templates + PDF Notes only. Existing files and features remain in the repository. */
+#sidebar,.vip-nav,.vip-search,.vip-topbar .menu-btn,body>.kagzi-assistant{display:none!important}
+#home{margin:0 auto!important;max-width:1180px!important;padding:0 20px 36px!important}
+#home>.vip-topbar{height:78px;min-height:78px;display:flex;align-items:center;justify-content:space-between;padding:12px 4px!important;background:transparent!important;border:0!important;box-shadow:none}
+#home>.vip-topbar .vip-brand{min-width:0}
+#home>.vip-topbar .vip-brand b{font-size:25px}
+#home>.vip-topbar .vip-brand small{font-size:10px}
+#home>.vip-topbar .vip-auth{margin-left:auto}
+#home>:not(.vip-topbar):not(#kagzi-focus-store){display:none!important}
+#kagzi-focus-store{display:block!important;margin:20px auto 0;max-width:1080px}
+.kagzi-focus-hero{padding:clamp(25px,5vw,54px);border-radius:24px;background:linear-gradient(125deg,#071a3e,#0c3b83);color:#fff;box-shadow:0 18px 45px rgba(7,26,62,.16)}
+.kagzi-focus-kicker{font-size:11px;font-weight:900;letter-spacing:2px;color:#ffd76b}
+.kagzi-focus-hero h1{font:900 clamp(34px,5vw,54px)/1.12 Manrope,Arial,sans-serif;letter-spacing:-1.5px;color:#fff;margin:12px 0}
+.kagzi-focus-hero p{max-width:680px;color:#e0eaff;font-size:15px;line-height:1.7;margin:0}
+.kagzi-focus-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:22px}
+.kagzi-focus-card{display:flex;flex-direction:column;min-height:270px;padding:24px;border:1px solid #dce5f4;border-radius:20px;background:#fff;box-shadow:0 9px 28px rgba(20,45,90,.07);text-decoration:none;color:#10234a;transition:transform .18s,box-shadow .18s}
+.kagzi-focus-card:hover{transform:translateY(-3px);box-shadow:0 14px 32px rgba(20,45,90,.12)}
+.kagzi-focus-icon{display:grid;place-items:center;width:58px;height:58px;border-radius:16px;background:#eaf1ff;font-size:30px;margin-bottom:18px}
+.kagzi-focus-card:nth-child(2) .kagzi-focus-icon{background:#fff3d8}
+.kagzi-focus-card h2{font:850 25px Manrope,Arial,sans-serif;margin:0 0 9px;color:#0a285b}
+.kagzi-focus-card p{font-size:13px;line-height:1.65;color:#61708a;margin:0 0 18px}
+.kagzi-focus-tags{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:20px}
+.kagzi-focus-tags span{padding:6px 9px;border-radius:20px;background:#f1f5fb;color:#425575;font-size:10px;font-weight:700}
+.kagzi-focus-link{margin-top:auto;display:inline-flex;align-items:center;gap:8px;color:#0753c7;font-size:13px;font-weight:900}
+.kagzi-focus-note{margin:18px 4px 0;text-align:center;color:#738198;font-size:11px;line-height:1.6}
+@media(max-width:650px){#home{padding:0 12px 24px!important}#home>.vip-topbar{height:68px;min-height:68px;padding:8px 2px!important}.kagzi-focus-grid{grid-template-columns:1fr;gap:12px}.kagzi-focus-card{min-height:235px;padding:20px}.kagzi-focus-hero{border-radius:18px}.kagzi-focus-card h2{font-size:22px}}
+</style>
 </head>
 <body>
 <div class="app-shell">
@@ -270,7 +299,7 @@ img,video,canvas,iframe{max-width:100%}
 </aside>
 <main class="main-content" id="home">
 <header class="topbar vip-topbar">
-<a class="vip-brand" href="#home"><span class="vip-brand-mark">K</span><span><b>KAGZI AI</b><small>Jan Seva &amp; Education</small></span></a>
+<a class="vip-brand" href="#home"><span class="vip-brand-mark">K</span><span><b>KAGZI AI</b><small>Templates &amp; PDF Notes</small></span></a>
 <nav class="vip-nav" aria-label="Main navigation">
 <a href="pricing.html">Plans &amp; Pricing</a>
 <a class="active" href="#home">⌂ Home</a><a href="#jan-seva">AI Jan Seva</a><a href="education.html">Education</a><a href="education-pdfs.html">Education PDFs</a><a href="paid-library.html">Paid PDFs</a><a href="document-editing-en.html">Document Editing · English</a><a href="/jan-seva">जन सेवा · Hindi</a><a href="jan-seva-en.html">Jan Seva · English</a><a href="education-pdfs-en.html">Education EN</a><a href="gov-documents.html">Digital Documents</a><a href="all-india.html">India Services</a><a href="government-jobs/index.html">Government Jobs</a><a href="private-jobs.html">Private Jobs</a><a href="government-schemes/index.html">Government Schemes</a><a href="loan-schemes/index.html">Loan Schemes</a><a href="emi-check-pay.html">EMI Check &amp; Pay</a><a href="loan-kist-manager.html">Loan &amp; Kist Manager</a><a href="government-form-assistant.html">Form Assistant</a><a href="government-documents/index.html">Documents</a><a href="government-updates/index.html">Job Alerts</a><a href="education.html">Exams</a><a href="/current-affairs/">News</a><a href="about.html">About</a><a href="contact.html">Contact</a>
@@ -279,6 +308,31 @@ img,video,canvas,iframe{max-width:100%}
 <div class="vip-auth"><a class="auth-link" href="auth.html?mode=login">Login</a><a class="auth-primary" href="auth.html?mode=signup">Sign Up</a></div>
 <button class="menu-btn" id="menuBtn" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Open menu">☰</button>
 </header>
+
+<section id="kagzi-focus-store" aria-label="KAGZI Templates and PDF Notes">
+  <div class="kagzi-focus-hero">
+    <div class="kagzi-focus-kicker">KAGZI · DIGITAL PRODUCTS</div>
+    <h1>Templates &amp; PDF Notes</h1>
+    <p>अभी KAGZI पर हमारा पूरा ध्यान दो चीज़ों पर है: उपयोगी editable templates और original study notes PDFs. बाकी सुविधाएँ फिलहाल मुख्य वेबसाइट से छिपाई गई हैं।</p>
+  </div>
+  <div class="kagzi-focus-grid">
+    <a class="kagzi-focus-card" href="templates.html">
+      <span class="kagzi-focus-icon" aria-hidden="true">▤</span>
+      <h2>Digital Templates</h2>
+      <p>Business documents, Canva designs, planners और creative printable collections.</p>
+      <div class="kagzi-focus-tags"><span>Quotation</span><span>GST Invoice</span><span>Salary Slip</span><span>Canva</span><span>Planners</span></div>
+      <span class="kagzi-focus-link">Explore Templates <span aria-hidden="true">→</span></span>
+    </a>
+    <a class="kagzi-focus-card" href="education-pdfs.html">
+      <span class="kagzi-focus-icon" aria-hidden="true">📚</span>
+      <h2>PDF Notes Library</h2>
+      <p>Hindi + English study material, competitive exam notes, topic-wise PDFs और revision resources.</p>
+      <div class="kagzi-focus-tags"><span>UPSSSC</span><span>UP GK</span><span>General Studies</span><span>MCQ</span><span>Revision PDFs</span></div>
+      <span class="kagzi-focus-link">Explore PDF Notes <span aria-hidden="true">→</span></span>
+    </a>
+  </div>
+  <p class="kagzi-focus-note">KAGZI अभी इन दो product areas पर काम कर रहा है। नई सुविधाएँ तैयार होने पर दोबारा दिखाई जाएँगी।</p>
+</section>
 <section class="vip-hero-grid" aria-label="KAGZI AI introduction">
 <article class="vip-hero vip-hero-main"><div class="vip-hero-art"><span class="doc-sheet">🇮🇳</span><span class="doc-folder">✦</span><span class="doc-cloud">✓</span></div><div class="vip-hero-copy"><div class="vip-kicker">ONE PLATFORM · MANY POSSIBILITIES</div><h1>KAGZI AI</h1><h2>Jan Seva &amp; Education</h2><h3>सरकारी सेवाएँ, शिक्षा और डिजिटल सुविधाएँ</h3><p>जनसेवा, पढ़ाई और जरूरी दस्तावेज़ — अब एक ही मंच पर।</p><a class="vip-cta" href="#main-services">आज ही शुरुआत करें <span>→</span></a></div></article>
 <article class="vip-hero vip-hero-education"><div class="vip-hero-copy"><div class="vip-kicker">सेवा भी · शिक्षा भी</div><h2>आपका डिजिटल<br>सहयोगी मंच</h2><p>सरकारी योजनाओं की जानकारी पाएँ, पढ़ाई की सामग्री खोजें और उपयोगी दस्तावेज़ों तक पहुँचें।</p><a class="vip-cta" href="#main-services">सेवाएँ देखें <span>→</span></a></div><div class="vip-hero-art edu-art"><span class="edu-cap">✺</span><span class="edu-books">📚</span></div></article>
