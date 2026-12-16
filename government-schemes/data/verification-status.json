@@ -1,10 +1,10 @@
 {
-  "checked_at": "2026-12-16T05:39+05:30",
+  "checked_at": "2026-12-16T20:43+05:30",
   "timezone": "Asia/Kolkata",
   "source_count": 15,
-  "available_count": 5,
-  "changed_count": 3,
-  "unavailable_count": 10,
+  "available_count": 6,
+  "changed_count": 1,
+  "unavailable_count": 9,
   "overall_status": "review_required",
   "important_note": "यह रिपोर्ट केवल सरकारी स्रोतों की उपलब्धता और पेज-सामग्री में बदलाव जाँचती है। पात्रता, लाभ, दस्तावेज़ और आवेदन नियम तभी सत्यापित माने जाएँ जब संबंधित नवीनतम आधिकारिक दिशानिर्देश की मानवीय समीक्षा पूरी हो।",
   "sources": [
@@ -89,7 +89,7 @@
       "eligibility_review": "manual_official_guideline_review_required",
       "http_status": 200,
       "final_url": "https://scholarships.gov.in/",
-      "content_hash": "8ddd6fe37d9520e4ef4ee50b71c88f17857072b34f224812abe6244d3fd4f713",
+      "content_hash": "46310203615f82004e53aad450aab7b13865eada8cb0455ae8252b5a605310d3",
       "bytes_checked": 110344,
       "content_type": "text/html;charset=UTF-8",
       "availability": "available",
@@ -130,11 +130,15 @@
       "url": "https://mksy.up.gov.in/",
       "checked_at": null,
       "eligibility_review": "manual_official_guideline_review_required",
-      "availability": "unavailable",
+      "http_status": 200,
+      "final_url": "https://mksy.up.gov.in/women_welfare/",
+      "content_hash": "2df82379c7bef3dbcad2b35eebcc4a77decb27e272cfdc263c836d6965c77f97",
+      "bytes_checked": 128492,
+      "content_type": "text/html; charset=UTF-8",
+      "availability": "available",
       "change_detected": false,
-      "source_change_review": "source_unavailable",
-      "error": "<urlopen error timed out>",
-      "content_hash": null,
+      "first_baseline": true,
+      "source_change_review": "baseline_created",
       "last_content_change_at": null
     },
     {
@@ -149,9 +153,9 @@
       "bytes_checked": 138239,
       "content_type": "text/html; charset=UTF-8",
       "availability": "available",
-      "change_detected": true,
+      "change_detected": false,
       "first_baseline": false,
-      "source_change_review": "review_required",
+      "source_change_review": "no_content_change_detected",
       "last_content_change_at": null
     },
     {
@@ -205,9 +209,9 @@
       "bytes_checked": 126714,
       "content_type": "text/html",
       "availability": "available",
-      "change_detected": true,
+      "change_detected": false,
       "first_baseline": false,
-      "source_change_review": "review_required",
+      "source_change_review": "no_content_change_detected",
       "last_content_change_at": null
     },
     {
