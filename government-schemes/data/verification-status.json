@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-12-20T15:30+05:30",
+  "checked_at": "2026-12-21T17:09+05:30",
   "timezone": "Asia/Kolkata",
   "source_count": 15,
   "available_count": 5,
@@ -89,7 +89,7 @@
       "eligibility_review": "manual_official_guideline_review_required",
       "http_status": 200,
       "final_url": "https://scholarships.gov.in/",
-      "content_hash": "94834dcb7ff54768cdaaf669209f32aea7aa81aac0e849483d4a6b99120c2b73",
+      "content_hash": "ff4f9b76fc67df3d3c85e62cfda408c16674d554cb1d682050f269b3ce43b311",
       "bytes_checked": 110344,
       "content_type": "text/html;charset=UTF-8",
       "availability": "available",
