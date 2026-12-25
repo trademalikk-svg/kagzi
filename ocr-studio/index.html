@@ -12,6 +12,8 @@
 </style>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 </head>
 <body>
 <header class="top"><a class="brand" href="/">KAGZI</a><a href="/">← Back to KAGZI Home</a></header>
@@ -41,7 +43,7 @@
 <section class="panel results">
 <h2>3. Extracted text editor</h2>
 <div class="meta"><span>Average confidence: <b id="confidence">—</b></span><span>Processed: <b id="processed">0</b></span></div>
-<div class="toolbar"><button class="btn secondary" id="copy" disabled>Copy text</button><button class="btn secondary" id="download" disabled>Download TXT</button><button class="btn secondary" id="clear">Clear</button></div>
+<div class="toolbar"><button class="btn secondary" id="copy" disabled>Copy text</button><button class="btn secondary" id="download" disabled>Download TXT</button><button class="btn gold" id="savePdf" disabled>Export same-look PDF</button><button class="btn gold" id="savePng" disabled>Export PNG</button><button class="btn secondary" id="clear">Clear</button></div>
 <textarea id="output" dir="auto" spellcheck="false" placeholder="OCR text यहाँ दिखाई देगा। आप इसे edit भी कर सकते हैं।"></textarea>
 </section>
 <p class="footer">KAGZI · Multilingual OCR Studio · Local browser processing</p>
@@ -51,7 +53,7 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const fileInput=$('file'),start=$('start'),status=$('status'),bar=$('bar'),output=$('output');
-let selected=null,worker=null,done=0,total=0;
+let selected=null,worker=null,done=0,total=0,ocrReady=false;
 if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 function say(s){status.textContent=s}
 function progress(n){bar.style.width=Math.max(0,Math.min(100,n))+'%'}
@@ -106,14 +108,66 @@ async function run(){
   const avg=scores.length?scores.reduce((a,b)=>a+b,0)/scores.length:0;
   $('confidence').textContent=avg.toFixed(1)+'%';
   say('OCR पूरा हुआ। Text नीचे edit और download कर सकते हैं।');
-  $('copy').disabled=!output.value;$('download').disabled=!output.value;
+  $('copy').disabled=!output.value;$('download').disabled=!output.value;ocrReady=!!output.value;$('savePdf').disabled=!ocrReady;$('savePng').disabled=!ocrReady;
  }catch(e){say('OCR नहीं हो पाया: '+(e&&e.message?e.message:'अनजान त्रुटि'));console.error(e)}
  finally{start.disabled=false}
 }
 start.addEventListener('click',run);
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(output.value);say('Text copied.')}catch(e){output.select();document.execCommand('copy');say('Text copy करने की कोशिश की गई।')}});
 $('download').addEventListener('click',()=>{const blob=new Blob([output.value],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=(selected?selected.name.replace(/\.[^.]+$/,''):'kagzi-ocr')+'.txt';a.click();URL.revokeObjectURL(url)});
-$('clear').addEventListener('click',()=>{output.value='';progress(0);$('confidence').textContent='—';$('processed').textContent='0';$('copy').disabled=true;$('download').disabled=true;say('Result साफ कर दिया गया।')});
+async function renderSourcePages(onPage){
+ const isPdf=selected.type==='application/pdf'||selected.name.toLowerCase().endsWith('.pdf');
+ if(!isPdf){
+  const bitmap=await createImageBitmap(selected);
+  const canvas=document.createElement('canvas');canvas.width=bitmap.width;canvas.height=bitmap.height;
+  canvas.getContext('2d').drawImage(bitmap,0,0);bitmap.close();await onPage(canvas,1,1);return;
+ }
+ const pdf=await pdfjsLib.getDocument({data:await selected.arrayBuffer()}).promise;
+ const max=$('allPages').checked?pdf.numPages:Math.max(1,Math.min(pdf.numPages,parseInt($('pageLimit').value,10)||1));
+ for(let i=1;i<=max;i++){
+  say('Export के लिए page '+i+' / '+max+' तैयार हो रहा है…');
+  const page=await pdf.getPage(i),base=page.getViewport({scale:1});
+  const scale=Math.min(2,2400/Math.max(base.width,base.height)),viewport=page.getViewport({scale});
+  const canvas=document.createElement('canvas');canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
+  await page.render({canvasContext:canvas.getContext('2d'),viewport}).promise;
+  await onPage(canvas,base.width,base.height);canvas.width=canvas.height=1;
+ }
+}
+$('savePdf').addEventListener('click',async()=>{
+ if(!ocrReady)return;
+ $('savePdf').disabled=true;$('savePng').disabled=true;
+ try{
+  if(!window.jspdf||!window.jspdf.jsPDF)throw new Error('PDF export library load नहीं हुई। Internet connection जाँचें।');
+  let doc=null,index=0;
+  await renderSourcePages(async(canvas,w,h)=>{
+   const {jsPDF}=window.jspdf;
+   if(!doc)doc=new jsPDF({orientation:w>h?'landscape':'portrait',unit:'pt',format:[w,h],compress:true});
+   else doc.addPage([w,h],w>h?'landscape':'portrait');
+   doc.addImage(canvas.toDataURL('image/jpeg',1),'JPEG',0,0,w,h,undefined,'FAST');index++;
+  });
+  if(!doc)throw new Error('Export करने के लिए page नहीं मिला।');
+  doc.save((selected.name.replace(/\.[^.]+$/,'')||'kagzi-document')+'-same-layout.pdf');
+  say('Same-look PDF तैयार है। मूल पेज की दृश्य बनावट सुरक्षित रखी गई है।');
+ }catch(e){say('PDF export नहीं हो पाया: '+e.message)}
+ finally{$('savePdf').disabled=false;$('savePng').disabled=false}
+});
+$('savePng').addEventListener('click',async()=>{
+ if(!ocrReady)return;
+ $('savePdf').disabled=true;$('savePng').disabled=true;
+ try{
+  const zip=new JSZip();let count=0;
+  await renderSourcePages(async(canvas)=>{
+   const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+   if(!blob)throw new Error('PNG image बन नहीं पाई।');
+   zip.file('page-'+String(++count).padStart(3,'0')+'.png',blob);
+  });
+  const blob=await zip.generateAsync({type:'blob'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download=(selected.name.replace(/\.[^.]+$/,'')||'kagzi-document')+'-pages-png.zip';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
+  say(count>1?count+' PNG pages ZIP में तैयार हैं।':'PNG image ZIP में तैयार है।');
+ }catch(e){say('PNG export नहीं हो पाया: '+e.message)}
+ finally{$('savePdf').disabled=false;$('savePng').disabled=false}
+});
+$('clear').addEventListener('click',()=>{output.value='';progress(0);$('confidence').textContent='—';$('processed').textContent='0';$('copy').disabled=true;$('download').disabled=true;$('savePdf').disabled=true;$('savePng').disabled=true;ocrReady=false;say('Result साफ कर दिया गया।')});
 })();
 </script>
 </body></html>
