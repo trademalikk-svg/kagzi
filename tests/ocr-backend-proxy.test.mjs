@@ -1,0 +1,78 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { onRequest } from '../functions/api/ocr.js';
+
+const pdfBytes = new Uint8Array([37,80,68,70,45,49,46,55]);
+
+function makeRequest({ origin = 'https://kagzi.example', consent = 'yes', language = 'eng', content = pdfBytes } = {}) {
+  const form = new FormData();
+  form.append('file', new Blob([content], { type: 'application/pdf' }), 'sample.pdf');
+  form.append('language', language);
+  form.append('consent', consent);
+  return new Request(origin + '/api/ocr', { method: 'POST', body: form });
+}
+
+test('OCR endpoint rejects methods other than GET and POST', async () => {
+  const response = await onRequest({ request: new Request('https://kagzi.example/api/ocr', { method: 'DELETE' }), env: {} });
+  assert.equal(response.status, 405);
+});
+
+test('OCR health reports backend configuration is missing without exposing secrets', async () => {
+  const response = await onRequest({ request: new Request('https://kagzi.example/api/ocr'), env: {} });
+  assert.equal(response.status, 503);
+  assert.deepEqual(await response.json(), { available: false, code: 'OCR_BACKEND_NOT_CONFIGURED' });
+});
+
+test('OCR rejects cross-origin uploads', async () => {
+  const response = await onRequest({ request: makeRequest({ origin: 'https://attacker.example' }), env: { OCR_BACKEND_URL: 'https://ocr.example', OCR_BACKEND_TOKEN: 'secret' } });
+  assert.equal(response.status, 403);
+});
+
+test('OCR requires explicit cloud-processing consent', async () => {
+  const response = await onRequest({ request: makeRequest({ consent: 'no' }), env: { OCR_BACKEND_URL: 'https://ocr.example', OCR_BACKEND_TOKEN: 'secret' } });
+  assert.equal(response.status, 400);
+});
+
+test('OCR rejects unsupported language codes', async () => {
+  const response = await onRequest({ request: makeRequest({ language: 'xx' }), env: { OCR_BACKEND_URL: 'https://ocr.example', OCR_BACKEND_TOKEN: 'secret' } });
+  assert.equal(response.status, 400);
+});
+
+test('OCR validates PDF signature before calling backend', async () => {
+  const response = await onRequest({ request: makeRequest({ content: new Uint8Array([1,2,3,4,5]) }), env: { OCR_BACKEND_URL: 'https://ocr.example', OCR_BACKEND_TOKEN: 'secret' } });
+  assert.equal(response.status, 415);
+});
+
+test('OCR proxies a valid PDF and returns only a validated PDF response', async () => {
+  const originalFetch = globalThis.fetch;
+  let requestedUrl = '';
+  let authHeader = '';
+  globalThis.fetch = async (url, init) => {
+    requestedUrl = String(url);
+    authHeader = new Headers(init.headers).get('Authorization');
+    return new Response(pdfBytes, { status: 200, headers: { 'Content-Type': 'application/pdf' } });
+  };
+  try {
+    const response = await onRequest({ request: makeRequest(), env: { OCR_BACKEND_URL: 'https://ocr.example', OCR_BACKEND_TOKEN: 'secret-token' } });
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get('Content-Type'), 'application/pdf');
+    assert.equal(response.headers.get('Cache-Control'), 'no-store, private');
+    assert.equal(requestedUrl, 'https://ocr.example/v1/ocr/pdf');
+    assert.equal(authHeader, 'Bearer secret-token');
+    assert.deepEqual(new Uint8Array(await response.arrayBuffer()), pdfBytes);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test('OCR rejects a backend response that is not a PDF', async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response('not a PDF', { status: 200 });
+  try {
+    const response = await onRequest({ request: makeRequest(), env: { OCR_BACKEND_URL: 'https://ocr.example', OCR_BACKEND_TOKEN: 'secret-token' } });
+    assert.equal(response.status, 502);
+    assert.equal((await response.json()).code, 'OCR_INVALID_OUTPUT');
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
