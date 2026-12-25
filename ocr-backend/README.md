@@ -13,13 +13,19 @@ docker build -t kagzi-ocr ./ocr-backend
 docker run --rm -p 8080:8080 -e OCR_BACKEND_TOKEN='replace-with-a-long-random-secret' kagzi-ocr
 ```
 
-Health check requires the bearer token:
+Container liveness check (used by the host) is public and returns no account or document data:
+
+```bash
+curl http://localhost:8080/healthz
+```
+
+Authenticated service readiness check:
 
 ```bash
 curl -H "Authorization: Bearer $OCR_BACKEND_TOKEN" http://localhost:8080/health
 ```
 
-The KAGZI Pages Function at `/api/ocr` validates the visitor's Supabase session, requires explicit cloud-processing consent, and proxies same-origin requests to this service. Local browser OCR and PNG export remain available without sign-in; cloud searchable-PDF export requires a valid KAGZI login. Configure these Cloudflare Pages environment variables (as encrypted secrets where applicable):
+The KAGZI Pages Function at `/api/ocr` validates the visitor's Supabase session, requires explicit cloud-processing consent, and proxies same-origin requests to this service. Configure the host's container health-check path as `/healthz`. Local browser OCR and PNG export remain available without sign-in; cloud searchable-PDF export requires a valid KAGZI login. Configure these Cloudflare Pages environment variables (as encrypted secrets where applicable):
 
 - `OCR_BACKEND_URL`: deployed service base URL, HTTPS only.
 - `OCR_BACKEND_TOKEN`: same long random bearer token configured in the service.
