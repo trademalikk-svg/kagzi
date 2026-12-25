@@ -19,10 +19,12 @@ Health check requires the bearer token:
 curl -H "Authorization: Bearer $OCR_BACKEND_TOKEN" http://localhost:8080/health
 ```
 
-The KAGZI Pages Function at `/api/ocr` proxies same-origin requests to this service. Configure these Cloudflare Pages environment variables (as encrypted secrets where applicable):
+The KAGZI Pages Function at `/api/ocr` validates the visitor's Supabase session, requires explicit cloud-processing consent, and proxies same-origin requests to this service. Local browser OCR and PNG export remain available without sign-in; cloud searchable-PDF export requires a valid KAGZI login. Configure these Cloudflare Pages environment variables (as encrypted secrets where applicable):
 
 - `OCR_BACKEND_URL`: deployed service base URL, HTTPS only.
 - `OCR_BACKEND_TOKEN`: same long random bearer token configured in the service.
+- `SUPABASE_URL`: KAGZI Supabase project URL.
+- `SUPABASE_ANON_KEY`: KAGZI Supabase publishable/anon key. This is a public client key, not a service-role secret. The Pages Function uses it with the visitor's bearer session to validate login through Supabase Auth.
 
 Do not put the token in frontend JavaScript or commit it to Git.
 
