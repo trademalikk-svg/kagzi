@@ -63,6 +63,7 @@ $('cloudConsent').addEventListener('change',()=>{$('savePdf').disabled=!(backend
 checkBackend();
 fileInput.addEventListener('change',()=>{
  selected=fileInput.files&&fileInput.files[0]||null;
+ output.value='';ocrReady=false;$('confidence').textContent='—';$('processed').textContent='0';$('copy').disabled=true;$('download').disabled=true;$('savePdf').disabled=true;$('savePng').disabled=true;progress(0);
  $('fileName').textContent=selected?selected.name:'None';
  $('pages').textContent=selected?(selected.type==='application/pdf'?'PDF':'1'):'—';
  start.disabled=!selected;
@@ -128,10 +129,11 @@ async function renderSourcePages(onPage){
  }
  const pdf=await pdfjsLib.getDocument({data:await selected.arrayBuffer()}).promise;
  const max=$('allPages').checked?pdf.numPages:Math.max(1,Math.min(pdf.numPages,parseInt($('pageLimit').value,10)||1));
+ if(max>20)throw new Error('PNG export एक बार में अधिकतम 20 pages तक है। सभी pages के लिए page limit 20 रखें और batches में export करें।');
  for(let i=1;i<=max;i++){
   say('Export के लिए page '+i+' / '+max+' तैयार हो रहा है…');
   const page=await pdf.getPage(i),base=page.getViewport({scale:1});
-  const scale=Math.min(2,2400/Math.max(base.width,base.height)),viewport=page.getViewport({scale});
+  const scale=Math.min(300/72,4000/Math.max(base.width,base.height)),viewport=page.getViewport({scale});
   const canvas=document.createElement('canvas');canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
   await page.render({canvasContext:canvas.getContext('2d'),viewport}).promise;
   await onPage(canvas,base.width,base.height);canvas.width=canvas.height=1;
@@ -166,15 +168,15 @@ $('savePng').addEventListener('click',async()=>{
  if(!ocrReady)return;
  $('savePng').disabled=true;
  try{
-  const zip=new JSZip();let count=0;
+  const zip=new JSZip();let count=0,singleBlob=null;
   await renderSourcePages(async(canvas)=>{
    const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
    if(!blob)throw new Error('PNG image बन नहीं पाई।');
-   zip.file('page-'+String(++count).padStart(3,'0')+'.png',blob);
+   count++;singleBlob=blob;zip.file('page-'+String(count).padStart(3,'0')+'.png',blob);
   });
-  const blob=await zip.generateAsync({type:'blob'}),url=URL.createObjectURL(blob),a=document.createElement('a');
-  a.href=url;a.download=(selected.name.replace(/\.[^.]+$/,'')||'kagzi-document')+'-pages-png.zip';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
-  say(count>1?count+' PNG pages ZIP में तैयार हैं।':'PNG image ZIP में तैयार है।');
+  const blob=count===1?singleBlob:await zip.generateAsync({type:'blob'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download=count===1?(selected.name.replace(/\.[^.]+$/,'')||'kagzi-document')+'.png':(selected.name.replace(/\.[^.]+$/,'')||'kagzi-document')+'-pages-png.zip';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);
+  say(count>1?count+' PNG pages ZIP में तैयार हैं।':'PNG image तैयार है।');
  }catch(e){say('PNG export नहीं हो पाया: '+e.message)}
  finally{$('savePdf').disabled=!(backendReady&&ocrReady&&$('cloudConsent').checked);$('savePng').disabled=!ocrReady}
 });
