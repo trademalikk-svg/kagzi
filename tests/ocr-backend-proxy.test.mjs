@@ -43,13 +43,19 @@ test('OCR requires a valid KAGZI login before cloud processing', async () => {
 });
 
 test('OCR rejects unsupported language codes', async () => {
-  const response = await onRequest({ request: makeRequest({ language: 'xx' }), env: { OCR_BACKEND_URL: 'https://ocr.example', OCR_BACKEND_TOKEN: 'secret' } });
-  assert.equal(response.status, 400);
+  const originalFetch = globalThis.fetch; globalThis.fetch = async () => authResponse();
+  try {
+    const response = await onRequest({ request: makeRequest({ language: 'xx' }), env });
+    assert.equal(response.status, 400);
+  } finally { globalThis.fetch = originalFetch; }
 });
 
 test('OCR validates PDF signature before calling backend', async () => {
-  const response = await onRequest({ request: makeRequest({ content: new Uint8Array([1,2,3,4,5]) }), env: { OCR_BACKEND_URL: 'https://ocr.example', OCR_BACKEND_TOKEN: 'secret' } });
-  assert.equal(response.status, 415);
+  const originalFetch = globalThis.fetch; globalThis.fetch = async () => authResponse();
+  try {
+    const response = await onRequest({ request: makeRequest({ content: new Uint8Array([1,2,3,4,5]) }), env });
+    assert.equal(response.status, 415);
+  } finally { globalThis.fetch = originalFetch; }
 });
 
 test('OCR proxies a valid PDF and returns only a validated PDF response', async () => {
