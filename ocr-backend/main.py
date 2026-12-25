@@ -83,6 +83,10 @@ async def searchable_pdf(
                 return False
             if contains_signature(fields):
                 raise HTTPException(status_code=415, detail="Digitally signed PDFs are not modified. Keep the original and export a separate copy without signatures.")
+            if fields:
+                raise HTTPException(status_code=415, detail="Interactive form PDFs are not modified. Save a flattened copy first to preserve the original form.")
+            if any(page.get("/Annots") for page in reader.pages):
+                raise HTTPException(status_code=415, detail="PDFs containing annotations are not modified. Save a flattened copy first to preserve annotations.")
         except HTTPException:
             raise
         except Exception as exc:
