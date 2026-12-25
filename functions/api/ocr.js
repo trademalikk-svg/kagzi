@@ -42,7 +42,7 @@ export async function onRequest({ request, env }) {
   }
   const length = Number(request.headers.get("content-length") || 0);
   if (length > MAX_FILE_BYTES + 256 * 1024) return json({ error: "PDF 25 MB से छोटी होनी चाहिए।" }, 413);
-  if (!backendUrl || !env.OCR_BACKEND_TOKEN) {
+  if (!backendUrl || !env.OCR_BACKEND_TOKEN || !env.SUPABASE_URL || !env.SUPABASE_ANON_KEY) {
     return json({ error: "Searchable PDF backend अभी deploy/configure नहीं है। Local OCR और PNG export अलग से उपलब्ध हैं।", code: "OCR_BACKEND_NOT_CONFIGURED" }, 503);
   }
 
@@ -51,6 +51,27 @@ export async function onRequest({ request, env }) {
   catch { return json({ error: "Upload request पढ़ी नहीं जा सकी।" }, 400); }
 
   if (form.get("consent") !== "yes") return json({ error: "Cloud OCR से पहले आपकी सहमति आवश्यक है।" }, 400);
+  const authorization = request.headers.get("Authorization") || "";
+  if (!/^Bearer\\s+\\S+$/i.test(authorization)) return json({ error: "Searchable PDF बनाने के लिए KAGZI में login करें।", code: "AUTH_REQUIRED" }, 401);
+  let supabaseUrl;
+  try {
+    supabaseUrl = new URL(env.SUPABASE_URL);
+    if (supabaseUrl.protocol !== "https:" || supabaseUrl.username || supabaseUrl.password) throw new Error("invalid URL");
+  } catch {
+    return json({ error: "Account verification service configure नहीं है।", code: "AUTH_NOT_CONFIGURED" }, 503);
+  }
+  let identity;
+  try {
+    const userResponse = await fetch(new URL("/auth/v1/user", supabaseUrl), {
+      headers: { apikey: env.SUPABASE_ANON_KEY, Authorization: authorization },
+      signal: AbortSignal.timeout(8000)
+    });
+    if (!userResponse.ok) return json({ error: "Login session valid नहीं है। दोबारा login करें।", code: "AUTH_INVALID" }, 401);
+    identity = await userResponse.json();
+  } catch {
+    return json({ error: "KAGZI account service से verification नहीं हो पाया।", code: "AUTH_UNAVAILABLE" }, 503);
+  }
+  if (!identity || typeof identity.id !== "string") return json({ error: "Login session valid नहीं है।", code: "AUTH_INVALID" }, 401);
   const language = String(form.get("language") || "eng");
   if (!ALLOWED_LANGUAGES.has(language)) return json({ error: "चुनी गई OCR भाषा उपलब्ध नहीं है।" }, 400);
   const file = form.get("file");
