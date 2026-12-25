@@ -1,3 +1,4 @@
+import asyncio
 import os
 import secrets
 import subprocess
@@ -15,6 +16,7 @@ MAX_PAGES = 200
 LANGUAGES = {"eng", "hin", "ara", "chi_sim", "spa"}
 TOKEN = os.environ.get("OCR_BACKEND_TOKEN", "")
 TIMEOUT_SECONDS = 300
+PROCESS_LIMIT = asyncio.Semaphore(1)
 
 
 def require_token(authorization: str | None) -> None:
@@ -78,15 +80,19 @@ async def searchable_pdf(
             str(source),
             str(output),
         ]
+        if PROCESS_LIMIT.locked():
+            raise HTTPException(status_code=429, detail="OCR service is busy. Please retry in a moment.")
         try:
-            result = subprocess.run(
-                command,
-                capture_output=True,
-                text=True,
-                timeout=TIMEOUT_SECONDS,
-                check=False,
-                env={**os.environ, "OMP_THREAD_LIMIT": "1"},
-            )
+            async with PROCESS_LIMIT:
+                result = await asyncio.to_thread(
+                    subprocess.run,
+                    command,
+                    capture_output=True,
+                    text=True,
+                    timeout=TIMEOUT_SECONDS,
+                    check=False,
+                    env={**os.environ, "OMP_THREAD_LIMIT": "1"},
+                )
         except subprocess.TimeoutExpired as exc:
             raise HTTPException(status_code=504, detail="OCR processing timed out. Try fewer pages.") from exc
         if result.returncode != 0 or not output.exists():
