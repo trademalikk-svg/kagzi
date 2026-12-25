@@ -5,7 +5,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     OMP_THREAD_LIMIT=1
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    ghostscript qpdf tesseract-ocr \
+    ghostscript qpdf tesseract-ocr fonts-noto-core fonts-noto-cjk \
     tesseract-ocr-eng tesseract-ocr-hin tesseract-ocr-ara \
     tesseract-ocr-chi-sim tesseract-ocr-spa \
     && rm -rf /var/lib/apt/lists/*
