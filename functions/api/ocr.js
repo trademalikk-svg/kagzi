@@ -1,5 +1,5 @@
 const MAX_FILE_BYTES = 25 * 1024 * 1024;
-const ALLOWED_LANGUAGES = new Set(["eng", "hin", "ara", "chi_sim", "spa"]);
+const ALLOWED_LANGUAGES = new Set(["eng", "hin", "ara", "chi_sim", "spa", "eng+hin", "hin+eng", "eng+ara", "ara+eng", "eng+chi_sim", "chi_sim+eng", "eng+spa", "spa+eng"]);
 
 function json(data, status = 200) {
   return Response.json(data, { status, headers: { "Cache-Control": "no-store" } });
