@@ -5,16 +5,26 @@ function json(data, status = 200) {
   return Response.json(data, { status, headers: { "Cache-Control": "no-store" } });
 }
 
+function getBackendUrl(value) {
+  try {
+    const url = new URL(value);
+    if (url.protocol !== "https:" || url.username || url.password) return null;
+    return url;
+  } catch { return null; }
+}
+
 function safeFilename(value) {
   const base = String(value || "document.pdf").split(/[\\/]/).pop().replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 100);
   return base.toLowerCase().endsWith(".pdf") ? base : "document.pdf";
 }
 
 export async function onRequest({ request, env }) {
+  const backendUrl = getBackendUrl(env.OCR_BACKEND_URL);
   if (request.method === "GET") {
-    if (!env.OCR_BACKEND_URL) return json({ available: false, code: "OCR_BACKEND_NOT_CONFIGURED" }, 503);
+    if (!backendUrl || !env.OCR_BACKEND_TOKEN) return json({ available: false, code: "OCR_BACKEND_NOT_CONFIGURED" }, 503);
     try {
-      const response = await fetch(new URL("/health", env.OCR_BACKEND_URL), {
+      const healthUrl = new URL("/health", backendUrl);
+      const response = await fetch(healthUrl, {
         headers: env.OCR_BACKEND_TOKEN ? { Authorization: "Bearer " + env.OCR_BACKEND_TOKEN } : {},
         signal: AbortSignal.timeout(8000)
       });
@@ -32,7 +42,7 @@ export async function onRequest({ request, env }) {
   }
   const length = Number(request.headers.get("content-length") || 0);
   if (length > MAX_FILE_BYTES + 256 * 1024) return json({ error: "PDF 25 MB से छोटी होनी चाहिए।" }, 413);
-  if (!env.OCR_BACKEND_URL || !env.OCR_BACKEND_TOKEN) {
+  if (!backendUrl || !env.OCR_BACKEND_TOKEN) {
     return json({ error: "Searchable PDF backend अभी deploy/configure नहीं है। Local OCR और PNG export अलग से उपलब्ध हैं।", code: "OCR_BACKEND_NOT_CONFIGURED" }, 503);
   }
 
@@ -54,7 +64,7 @@ export async function onRequest({ request, env }) {
   upstreamForm.append("language", language);
   let upstream;
   try {
-    upstream = await fetch(new URL("/v1/ocr/pdf", env.OCR_BACKEND_URL), {
+    upstream = await fetch(new URL("/v1/ocr/pdf", backendUrl), {
       method: "POST",
       headers: { Authorization: "Bearer " + env.OCR_BACKEND_TOKEN },
       body: upstreamForm,
