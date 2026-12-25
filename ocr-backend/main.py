@@ -13,7 +13,7 @@ from pypdf import PdfReader
 app = FastAPI(title="KAGZI OCR Service", docs_url=None, redoc_url=None)
 MAX_BYTES = 25 * 1024 * 1024
 MAX_PAGES = 200
-LANGUAGES = {"eng", "hin", "ara", "chi_sim", "spa"}
+LANGUAGES = {"eng", "hin", "ara", "chi_sim", "spa", "eng+hin", "hin+eng", "eng+ara", "ara+eng", "eng+chi_sim", "chi_sim+eng", "eng+spa", "spa+eng"}
 TOKEN = os.environ.get("OCR_BACKEND_TOKEN", "")
 TIMEOUT_SECONDS = 300
 PROCESS_LIMIT = asyncio.Semaphore(1)
@@ -67,9 +67,22 @@ async def searchable_pdf(
 
         try:
             reader = PdfReader(str(source), strict=True)
+            if reader.is_encrypted:
+                raise HTTPException(status_code=415, detail="Password-protected PDFs are not supported. Keep the original file unchanged.")
             page_count = len(reader.pages)
             if page_count < 1 or page_count > MAX_PAGES:
                 raise HTTPException(status_code=413, detail="PDF must contain between 1 and 200 pages.")
+            root = reader.trailer.get("/Root")
+            acro_form = root.get("/AcroForm") if root else None
+            fields = acro_form.get_object().get("/Fields", []) if acro_form else []
+            def contains_signature(items):
+                for item in items:
+                    field = item.get_object()
+                    if field.get("/FT") == "/Sig" or contains_signature(field.get("/Kids", [])):
+                        return True
+                return False
+            if contains_signature(fields):
+                raise HTTPException(status_code=415, detail="Digitally signed PDFs are not modified. Keep the original and export a separate copy without signatures.")
         except HTTPException:
             raise
         except Exception as exc:
