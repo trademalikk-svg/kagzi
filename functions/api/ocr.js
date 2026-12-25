@@ -52,7 +52,7 @@ export async function onRequest({ request, env }) {
 
   if (form.get("consent") !== "yes") return json({ error: "Cloud OCR से पहले आपकी सहमति आवश्यक है।" }, 400);
   const authorization = request.headers.get("Authorization") || "";
-  if (!/^Bearer\\s+\\S+$/i.test(authorization)) return json({ error: "Searchable PDF बनाने के लिए KAGZI में login करें।", code: "AUTH_REQUIRED" }, 401);
+  if (!authorization.toLowerCase().startsWith("bearer ") || !authorization.slice(7).trim()) return json({ error: "Searchable PDF बनाने के लिए KAGZI में login करें।", code: "AUTH_REQUIRED" }, 401);
   let supabaseUrl;
   try {
     supabaseUrl = new URL(env.SUPABASE_URL);
