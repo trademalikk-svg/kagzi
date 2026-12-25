@@ -26,6 +26,11 @@ def require_token(authorization: str | None) -> None:
         raise HTTPException(status_code=401, detail="OCR service authentication failed.")
 
 
+@app.get("/healthz")
+def healthz():
+    return {"ok": True}
+
+
 @app.get("/health")
 def health(authorization: Annotated[str | None, Header()] = None):
     require_token(authorization)
