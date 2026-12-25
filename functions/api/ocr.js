@@ -21,7 +21,7 @@ function safeFilename(value) {
 export async function onRequest({ request, env }) {
   const backendUrl = getBackendUrl(env.OCR_BACKEND_URL);
   if (request.method === "GET") {
-    if (!backendUrl || !env.OCR_BACKEND_TOKEN) return json({ available: false, code: "OCR_BACKEND_NOT_CONFIGURED" }, 503);
+    if (!backendUrl || !env.OCR_BACKEND_TOKEN || !env.SUPABASE_URL || !env.SUPABASE_ANON_KEY) return json({ available: false, code: "OCR_BACKEND_NOT_CONFIGURED" }, 503);
     try {
       const healthUrl = new URL("/health", backendUrl);
       const response = await fetch(healthUrl, {
