@@ -26,8 +26,8 @@
 <h2>1. Document चुनें</h2>
 <div class="drop"><strong>अपनी image या PDF यहाँ चुनें</strong><p>JPG, PNG, WEBP या PDF · अधिकतम 25 MB · PDF में अधिकतम 200 pages</p><input id="file" type="file" accept="image/png,image/jpeg,image/webp,application/pdf"></div>
 <label for="language">OCR Language</label>
-<select id="language"><option value="eng">English</option><option value="hin">Hindi (हिन्दी)</option><option value="ara">Arabic (العربية)</option><option value="chi_sim">Chinese - Simplified</option><option value="spa">Spanish (Español)</option></select>
-<p class="hint">एक बार में एक मुख्य भाषा चुनें। Mixed-language documents में recognition कम सटीक हो सकता है।</p>
+<select id="language"><option value="eng">English</option><option value="hin">Hindi (हिन्दी)</option><option value="eng+hin">English + Hindi</option><option value="hin+eng">Hindi + English</option><option value="ara">Arabic (العربية)</option><option value="eng+ara">English + Arabic</option><option value="chi_sim">Chinese - Simplified</option><option value="eng+chi_sim">English + Chinese</option><option value="spa">Spanish (Español)</option><option value="eng+spa">English + Spanish</option></select>
+<p class="hint">Mixed-language दस्तावेज़ों के लिए उपलब्ध language pair चुनें।</p>
 <label><input id="allPages" type="checkbox" checked> PDF के सभी pages process करें</label>
 <label for="pageLimit">अगर सभी pages नहीं, तो अधिकतम pages</label>
 <input id="pageLimit" type="text" value="10" inputmode="numeric">
@@ -40,7 +40,7 @@
 <p><b>Local OCR:</b> text recognition आपके browser में होती है। <b>Searchable PDF:</b> इसे बनाने पर चुनी हुई पूरी PDF (या image से बनी PDF) HTTPS के जरिए KAGZI OCR service को भेजी जाती है।</p>
 <label><input id="cloudConsent" type="checkbox"> मैं searchable PDF बनाने के लिए अपनी फ़ाइल secure OCR service पर भेजने की सहमति देता/देती हूँ।</label>
 <p class="hint"><a href="/auth.html?mode=login&amp;redirect=%2Focr-studio%2F">Login to KAGZI</a> जरूरी है। Local OCR और PNG export बिना login के भी चलते हैं।</p>
-<div class="warning" id="backendStatus">Searchable PDF service की उपलब्धता जाँची जा रही है। Original file को इस processing request के बाद स्थायी रूप से store करने का feature नहीं है। OCR errors संभव हैं; महत्वपूर्ण दस्तावेज़ जाँचें।</div>
+<div class="warning" id="backendStatus">Searchable PDF service की उपलब्धता जाँची जा रही है। Original file को इस processing request के बाद स्थायी रूप से store करने का feature नहीं है। OCR errors संभव हैं; password-protected और digitally signed PDFs अस्वीकार होंगे। महत्वपूर्ण दस्तावेज़ जाँचें।</div>
 <p class="hint">Local OCR में page limit लागू होती है। Searchable PDF export पूरी original PDF के सभी pages process करता है। Cloud searchable PDF के लिए service deployment और secure configuration जरूरी है।</p>
 </section>
 </div>
