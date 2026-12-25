@@ -118,7 +118,7 @@ async function run(){
   const avg=scores.length?scores.reduce((a,b)=>a+b,0)/scores.length:0;
   $('confidence').textContent=avg.toFixed(1)+'%';
   say('OCR पूरा हुआ। Text नीचे edit और download कर सकते हैं।');
-  $('copy').disabled=!output.value;$('download').disabled=!output.value;ocrReady=!!output.value;$('savePdf').disabled=!(backendReady&&ocrReady&&$('cloudConsent').checked);$('savePng').disabled=!ocrReady;
+  $('copy').disabled=!output.value;$('download').disabled=!output.value;ocrReady=!!output.value;updatePdfButton();$('savePng').disabled=!ocrReady;
  }catch(e){say('OCR नहीं हो पाया: '+(e&&e.message?e.message:'अनजान त्रुटि'));console.error(e)}
  finally{start.disabled=false}
 }
