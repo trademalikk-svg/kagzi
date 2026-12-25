@@ -42,7 +42,7 @@ Do not put the token in frontend JavaScript or commit it to Git.
 - Existing text pages are skipped (`--skip-text`).
 - No image optimization or deskew is enabled; the aim is to avoid unnecessary visual changes.
 - Strict PDF parsing, page-count preservation and non-empty text-layer checks before delivery.
-- Password-protected and digitally signed PDFs are rejected rather than silently altered.
+- Password-protected, digitally signed, interactive-form and annotated PDFs are rejected rather than silently altered.
 - No application-level document archive, database, or object storage is used by this service.
 
 ## Important limitations
