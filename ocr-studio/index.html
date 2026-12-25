@@ -40,7 +40,7 @@
 <p><b>Local OCR:</b> text recognition आपके browser में होती है। <b>Searchable PDF:</b> इसे बनाने पर चुनी हुई पूरी PDF (या image से बनी PDF) HTTPS के जरिए KAGZI OCR service को भेजी जाती है।</p>
 <label><input id="cloudConsent" type="checkbox"> मैं searchable PDF बनाने के लिए अपनी फ़ाइल secure OCR service पर भेजने की सहमति देता/देती हूँ।</label>
 <p class="hint"><a href="/auth.html?mode=login&amp;redirect=%2Focr-studio%2F">Login to KAGZI</a> जरूरी है। Local OCR और PNG export बिना login के भी चलते हैं।</p>
-<div class="warning" id="backendStatus">Searchable PDF service की उपलब्धता जाँची जा रही है। Original file को इस processing request के बाद स्थायी रूप से store करने का feature नहीं है। OCR errors संभव हैं; password-protected और digitally signed PDFs अस्वीकार होंगे। महत्वपूर्ण दस्तावेज़ जाँचें।</div>
+<div class="warning" id="backendStatus">Searchable PDF service की उपलब्धता जाँची जा रही है। Original file को इस processing request के बाद स्थायी रूप से store करने का feature नहीं है। OCR errors संभव हैं; password-protected, digitally signed, interactive-form और annotated PDFs अस्वीकार होंगे। महत्वपूर्ण दस्तावेज़ जाँचें।</div>
 <p class="hint">Local OCR में page limit लागू होती है। Searchable PDF export पूरी original PDF के सभी pages process करता है। Cloud searchable PDF के लिए service deployment और secure configuration जरूरी है।</p>
 </section>
 </div>
