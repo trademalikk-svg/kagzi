@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Annotated
 
 from fastapi import FastAPI, File, Form, Header, HTTPException, UploadFile
-from fastapi.responses import FileResponse
+from fastapi.responses import Response
 from pypdf import PdfReader
 
 app = FastAPI(title="KAGZI OCR Service", docs_url=None, redoc_url=None)
@@ -105,15 +105,14 @@ async def searchable_pdf(
         except Exception as exc:
             raise HTTPException(status_code=422, detail="Output validation failed; no file was delivered.") from exc
 
-        return FileResponse(
-            path=str(output),
+        return Response(
+            content=output.read_bytes(),
             media_type="application/pdf",
-            filename="kagzi-searchable.pdf",
             headers={
+                "Content-Disposition": 'attachment; filename="kagzi-searchable.pdf"',
                 "Cache-Control": "no-store, private",
                 "X-OCR-Page-Count": str(page_count),
                 "X-OCR-Text-Characters": str(searchable_chars),
                 "X-Content-Type-Options": "nosniff",
             },
-            background=None,
         )
