@@ -9,7 +9,7 @@ function makeRequest({ origin = 'https://kagzi.example', consent = 'yes', langua
   form.append('file', new Blob([content], { type: 'application/pdf' }), 'sample.pdf');
   form.append('language', language);
   form.append('consent', consent);
-  return new Request(origin + '/api/ocr', { method: 'POST', body: form });
+  return new Request('https://kagzi.example/api/ocr', { method: 'POST', headers: { Origin: origin }, body: form });
 }
 
 test('OCR endpoint rejects methods other than GET and POST', async () => {
