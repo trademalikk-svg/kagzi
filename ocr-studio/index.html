@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Multilingual OCR Studio | KAGZI</title>
+<meta name="description" content="Extract editable text from images and PDFs with multilingual OCR for Hindi, English, Arabic, Chinese and Spanish. Process files locally in your browser.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://kagzi-8cy.pages.dev/ocr-studio/">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<style>
+:root{--navy:#061947;--blue:#0753c7;--gold:#ffcf39;--ink:#172746;--muted:#64748b;--line:#dce5f4;--bg:#f3f6fc}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,-apple-system,Segoe UI,sans-serif}.top{background:linear-gradient(100deg,#061947,#0b347b);color:white;padding:14px max(18px,calc((100vw - 1120px)/2));display:flex;justify-content:space-between;align-items:center;gap:14px}.brand{font-weight:900;letter-spacing:1px;color:#ffcf39;text-decoration:none;font-size:22px}.top a:not(.brand){color:white;text-decoration:none;font-size:13px}.wrap{max-width:1120px;margin:auto;padding:28px 18px 50px}.hero{background:linear-gradient(115deg,#061947,#123d83);border:1px solid #d7ad4c;color:white;border-radius:20px;padding:28px;margin-bottom:18px}.eyebrow{color:#ffdb72;font-size:11px;font-weight:900;letter-spacing:2px}.hero h1{font-size:clamp(28px,5vw,44px);line-height:1.12;margin:8px 0}.hero p{color:#e3ebfb;max-width:720px;margin:0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 8px 24px #102b5510}.panel h2{font-size:18px;color:var(--navy);margin:0 0 12px}.drop{border:2px dashed #9cb5dc;border-radius:14px;background:#f7faff;padding:24px;text-align:center}.drop strong{display:block;color:var(--navy);font-size:16px}.drop p{color:var(--muted);font-size:12px;margin:6px 0 14px}.btn{border:0;border-radius:9px;padding:11px 16px;font-weight:800;background:var(--blue);color:white;cursor:pointer}.btn.secondary{background:#eaf1fc;color:#153b78}.btn.gold{background:var(--gold);color:#172746}.btn:disabled{opacity:.45;cursor:not-allowed}input[type=file]{max-width:100%}label{display:block;font-weight:700;color:#263a5c;font-size:13px;margin:12px 0 6px}select,input[type=text]{width:100%;border:1px solid #cbd8ea;border-radius:9px;padding:11px;background:#fff;color:var(--ink)}.hint{font-size:12px;color:var(--muted)}.status{margin-top:12px;padding:10px 12px;border-radius:9px;background:#eff5ff;color:#244b83;font-size:13px;min-height:40px}.progress{height:8px;background:#e7edf7;border-radius:20px;overflow:hidden;margin-top:10px}.progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#0753c7,#ffcf39);transition:width .2s}.results{margin-top:18px}.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.toolbar .btn{font-size:12px;padding:9px 12px}textarea{width:100%;min-height:320px;border:1px solid #cbd8ea;border-radius:12px;padding:15px;font:14px/1.7 ui-monospace,monospace;resize:vertical;direction:auto}.meta{display:flex;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:12px}.meta b{color:var(--navy)}.warning{background:#fff8e6;border:1px solid #f1d58a;border-radius:10px;padding:12px;color:#654b13;font-size:12px;margin-top:14px}.footer{text-align:center;color:var(--muted);font-size:12px;margin-top:22px}@media(max-width:760px){.grid{grid-template-columns:1fr}.wrap{padding:16px 12px 35px}.hero{padding:22px}.panel{padding:15px}.top{padding:12px 14px}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+</head>
+<body>
+<header class="top"><a class="brand" href="/">KAGZI</a><a href="/">← Back to KAGZI Home</a></header>
+<main class="wrap">
+<section class="hero"><div class="eyebrow">KAGZI DOCUMENT INTELLIGENCE</div><h1>Multilingual OCR Studio</h1><p>Image या PDF से editable text निकालें। Hindi, English, Arabic, Chinese और Spanish के लिए OCR चलाएँ। File processing आपके browser में होती है।</p></section>
+<div class="grid">
+<section class="panel">
+<h2>1. Document चुनें</h2>
+<div class="drop"><strong>अपनी image या PDF यहाँ चुनें</strong><p>JPG, PNG, WEBP या PDF · अधिकतम 25 MB · PDF में अधिकतम 200 pages</p><input id="file" type="file" accept="image/png,image/jpeg,image/webp,application/pdf"></div>
+<label for="language">OCR Language</label>
+<select id="language"><option value="eng">English</option><option value="hin">Hindi (हिन्दी)</option><option value="ara">Arabic (العربية)</option><option value="chi_sim">Chinese - Simplified</option><option value="spa">Spanish (Español)</option></select>
+<p class="hint">एक बार में एक मुख्य भाषा चुनें। Mixed-language documents में recognition कम सटीक हो सकता है।</p>
+<label><input id="allPages" type="checkbox" checked> PDF के सभी pages process करें</label>
+<label for="pageLimit">अगर सभी pages नहीं, तो अधिकतम pages</label>
+<input id="pageLimit" type="text" value="10" inputmode="numeric">
+<button class="btn gold" id="start" disabled>Start OCR</button>
+<div class="status" id="status" role="status" aria-live="polite">पहले document चुनें।</div><div class="progress"><span id="bar"></span></div>
+<div class="meta" style="margin-top:10px"><span>File: <b id="fileName">None</b></span><span>Pages: <b id="pages">—</b></span></div>
+</section>
+<section class="panel">
+<h2>2. Privacy & limits</h2>
+<p>यह KAGZI browser-based OCR mode है। चुनी हुई file किसी KAGZI server पर upload नहीं होती। OCR engine और language data CDN से load हो सकते हैं, इसलिए पहली बार internet जरूरी है।</p>
+<div class="warning">यह शुरुआती browser OCR integration है, production GPU backend नहीं। कम quality scan, handwriting, complex tables और mixed scripts में गलती हो सकती है। जरूरी दस्तावेज़ का text original से मिलाकर जाँचें।</div>
+<p class="hint">File limits सुरक्षा के लिए हैं। PDF page rendering आपके device की memory और processing speed पर निर्भर करेगी।</p>
+</section>
+</div>
+<section class="panel results">
+<h2>3. Extracted text editor</h2>
+<div class="meta"><span>Average confidence: <b id="confidence">—</b></span><span>Processed: <b id="processed">0</b></span></div>
+<div class="toolbar"><button class="btn secondary" id="copy" disabled>Copy text</button><button class="btn secondary" id="download" disabled>Download TXT</button><button class="btn secondary" id="clear">Clear</button></div>
+<textarea id="output" spellcheck="false" placeholder="OCR text यहाँ दिखाई देगा। आप इसे edit भी कर सकते हैं।"></textarea>
+</section>
+<p class="footer">KAGZI · Multilingual OCR Studio · Local browser processing</p>
+</main>
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const fileInput=$('file'),start=$('start'),status=$('status'),bar=$('bar'),output=$('output');
+let selected=null,worker=null,done=0,total=0;
+if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+function say(s){status.textContent=s}
+function progress(n){bar.style.width=Math.max(0,Math.min(100,n))+'%'}
+fileInput.addEventListener('change',()=>{
+ selected=fileInput.files&&fileInput.files[0]||null;
+ $('fileName').textContent=selected?selected.name:'None';
+ $('pages').textContent=selected?(selected.type==='application/pdf'?'PDF':'1'):'—';
+ start.disabled=!selected;
+ if(selected&&selected.size>25*1024*1024){say('File 25 MB से बड़ी है। छोटी file चुनें।');start.disabled=true;return}
+ say(selected?'File ready. OCR शुरू कर सकते हैं।':'पहले document चुनें।');
+});
+async function getWorker(lang){
+ if(worker){try{await worker.terminate()}catch(e){}worker=null}
+ worker=await Tesseract.createWorker(lang,1,{logger:m=>{if(m.status==='recognizing text')say('OCR recognition: '+Math.round((m.progress||0)*100)+'%')}});
+ return worker;
+}
+async function recognize(source,w){
+ const r=await w.recognize(source);
+ const conf=Number(r.data.confidence||0);
+ return {text:r.data.text||'',confidence:conf};
+}
+async function run(){
+ if(!selected)return;
+ if(selected.size>25*1024*1024){say('File 25 MB से बड़ी है।');return}
+ start.disabled=true;$('copy').disabled=true;$('download').disabled=true;
+ output.value='';done=0;total=1;$('processed').textContent='0';$('confidence').textContent='—';progress(0);
+ const lang=$('language').value,parts=[],scores=[];
+ try{
+  const w=await getWorker(lang);
+  if(selected.type==='application/pdf'||selected.name.toLowerCase().endsWith('.pdf')){
+   say('PDF पढ़ रहे हैं…');
+   const bytes=await selected.arrayBuffer();
+   const pdf=await pdfjsLib.getDocument({data:bytes}).promise;
+   const max=$('allPages').checked?pdf.numPages:Math.max(1,Math.min(pdf.numPages,parseInt($('pageLimit').value,10)||1));
+   if(pdf.numPages>200)throw new Error('PDF में 200 से अधिक pages हैं।');
+   total=max;$('pages').textContent=pdf.numPages+' (processing '+max+')';
+   for(let i=1;i<=max;i++){
+    say('Page '+i+' / '+max+' process हो रहा है…');
+    const page=await pdf.getPage(i),viewport=page.getViewport({scale:Math.min(2,1800/Math.max(page.width,page.height))});
+    const canvas=document.createElement('canvas');canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
+    await page.render({canvasContext:canvas.getContext('2d'),viewport}).promise;
+    const result=await recognize(canvas,w);parts.push('--- Page '+i+' ---\n'+result.text.trim());scores.push(result.confidence);done++;
+    $('processed').textContent=done;progress(done/total*100);
+    output.value=parts.join('\n\n');output.scrollTop=output.scrollHeight;
+    canvas.width=canvas.height=1;
+   }
+  }else{
+   total=1;say('Image OCR चल रहा है…');
+   const result=await recognize(selected,w);parts.push(result.text.trim());scores.push(result.confidence);done=1;
+   output.value=result.text.trim();$('processed').textContent='1';progress(100);
+  }
+  const avg=scores.length?scores.reduce((a,b)=>a+b,0)/scores.length:0;
+  $('confidence').textContent=avg.toFixed(1)+'%';
+  say('OCR पूरा हुआ। Text नीचे edit और download कर सकते हैं।');
+  $('copy').disabled=!output.value;$('download').disabled=!output.value;
+ }catch(e){say('OCR नहीं हो पाया: '+(e&&e.message?e.message:'अनजान त्रुटि'));console.error(e)}
+ finally{start.disabled=false}
+}
+start.addEventListener('click',run);
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(output.value);say('Text copied.')}catch(e){output.select();document.execCommand('copy');say('Text copy करने की कोशिश की गई।')}});
+$('download').addEventListener('click',()=>{const blob=new Blob([output.value],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=(selected?selected.name.replace(/\.[^.]+$/,''):'kagzi-ocr')+'.txt';a.click();URL.revokeObjectURL(url)});
+$('clear').addEventListener('click',()=>{output.value='';progress(0);$('confidence').textContent='—';$('processed').textContent='0';$('copy').disabled=true;$('download').disabled=true;say('Result साफ कर दिया गया।')});
+})();
+</script>
+</body></html>
