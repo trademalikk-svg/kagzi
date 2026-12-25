@@ -80,7 +80,10 @@ class KagziLegalPagesTests(unittest.TestCase):
             self.assertIn(preserved, body)
         self.assertIn("no active affiliate network", body)
         self.assertIn("no active advertising network", body)
-        self.assertIn("no active analytics provider", body)
+        self.assertIn("google analytics 4", body)
+        self.assertIn("analytics is optional", body)
+        self.assertIn("searchable-pdf export", body)
+        self.assertIn("explicit consent box", body)
 
     def test_all_relevant_footers_link_disclosure_once(self):
         for filename in FOOTER_PAGES:

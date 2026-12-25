@@ -18,3 +18,4 @@ jobs:
       - run: npx playwright test tests/browser-preview.spec.mjs
         env:
           KAGZI_PREVIEW_URL: https://feat-resume-maker-production.kagzi-8cy.pages.dev
+          KAGZI_OCR_PREVIEW_URL: https://feature-ocr-same-layout-expo.kagzi-8cy.pages.dev
