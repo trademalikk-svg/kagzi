@@ -42,7 +42,7 @@ jobs:
           pdf.save()
           PY
       - name: Run OCR end-to-end in the container
-        run: docker run --rm -v "$PWD:/work" kagzi-ocr-backend:test ocrmypdf --language eng --skip-text --output-type pdf --optimize 0 /work/ocr-smoke-input.pdf /work/ocr-smoke-output.pdf
+        run: docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD:/work" kagzi-ocr-backend:test ocrmypdf --language eng --skip-text --output-type pdf --optimize 0 /work/ocr-smoke-input.pdf /work/ocr-smoke-output.pdf
       - name: Verify searchable text and page preservation
         run: |
           python - <<'PY'
