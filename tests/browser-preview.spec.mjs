@@ -14,3 +14,16 @@ test('Resume & CV Maker loads, updates the live preview, and exposes print actio
   await expect(page.locator('#printCv')).toBeVisible();
   expect(pageErrors).toEqual([]);
 });
+
+
+test('Multilingual OCR Studio loads and keeps cloud export gated', async ({ page }) => {
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
+  await page.goto(baseUrl + '/ocr-studio/', { waitUntil: 'domcontentloaded' });
+  await expect(page).toHaveTitle(/Multilingual OCR Studio/);
+  await expect(page.locator('#cloudConsent')).toBeVisible();
+  await expect(page.locator('#savePdf')).toBeDisabled();
+  await expect(page.locator('#savePng')).toBeDisabled();
+  await expect(page.locator('#language option[value="eng+hin"]')).toHaveCount(1);
+  expect(pageErrors).toEqual([]);
+});
