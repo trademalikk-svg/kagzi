@@ -6,8 +6,10 @@ const html = readFileSync(new URL('../ocr-studio/index.html', import.meta.url), 
 
 test('searchable PDF export requires explicit cloud-processing consent and backend readiness', () => {
   assert.match(html, /id="cloudConsent"/);
-  assert.match(html, /backendReady&&ocrReady&&\$\('cloudConsent'\)\.checked/);
+  assert.match(html, /backendReady&&sessionToken&&ocrReady&&\$\('cloudConsent'\)\.checked/);
   assert.match(html, /fetch\('\/api\/ocr'/);
+  assert.match(html, /authClient\.auth\.getSession\(\)/);
+  assert.match(html, /Authorization:'Bearer '\+sessionToken/);
 });
 
 test('searchable PDF export uses the original source file rather than edited OCR textarea text', () => {
