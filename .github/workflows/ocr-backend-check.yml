@@ -1,0 +1,30 @@
+name: KAGZI OCR backend checks
+
+on:
+  pull_request:
+    paths:
+      - "ocr-backend/**"
+      - ".github/workflows/ocr-backend-check.yml"
+  push:
+    branches: [main]
+    paths:
+      - "ocr-backend/**"
+      - ".github/workflows/ocr-backend-check.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  container-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check Python syntax
+        run: python -m py_compile ocr-backend/main.py
+      - name: Build OCR backend container
+        run: docker build --pull -t kagzi-ocr-backend:test ./ocr-backend
+      - name: Verify OCR runtime and language packs
+        run: |
+          docker run --rm kagzi-ocr-backend:test ocrmypdf --version
+          docker run --rm kagzi-ocr-backend:test tesseract --list-langs
