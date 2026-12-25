@@ -76,3 +76,17 @@ test('OCR rejects a backend response that is not a PDF', async () => {
     globalThis.fetch = originalFetch;
   }
 });
+
+test('OCR refuses an insecure HTTP backend URL', async () => {
+  const originalFetch = globalThis.fetch;
+  let called = false;
+  globalThis.fetch = async () => { called = true; return new Response('unexpected'); };
+  try {
+    const response = await onRequest({ request: makeRequest(), env: { OCR_BACKEND_URL: 'http://ocr.example', OCR_BACKEND_TOKEN: 'secret-token' } });
+    assert.equal(response.status, 503);
+    assert.equal((await response.json()).code, 'OCR_BACKEND_NOT_CONFIGURED');
+    assert.equal(called, false);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
