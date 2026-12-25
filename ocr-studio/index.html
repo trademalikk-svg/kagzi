@@ -10,6 +10,8 @@
 <style>
 :root{--navy:#061947;--blue:#0753c7;--gold:#ffcf39;--ink:#172746;--muted:#64748b;--line:#dce5f4;--bg:#f3f6fc}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,-apple-system,Segoe UI,sans-serif}.top{background:linear-gradient(100deg,#061947,#0b347b);color:white;padding:14px max(18px,calc((100vw - 1120px)/2));display:flex;justify-content:space-between;align-items:center;gap:14px}.brand{font-weight:900;letter-spacing:1px;color:#ffcf39;text-decoration:none;font-size:22px}.top a:not(.brand){color:white;text-decoration:none;font-size:13px}.wrap{max-width:1120px;margin:auto;padding:28px 18px 50px}.hero{background:linear-gradient(115deg,#061947,#123d83);border:1px solid #d7ad4c;color:white;border-radius:20px;padding:28px;margin-bottom:18px}.eyebrow{color:#ffdb72;font-size:11px;font-weight:900;letter-spacing:2px}.hero h1{font-size:clamp(28px,5vw,44px);line-height:1.12;margin:8px 0}.hero p{color:#e3ebfb;max-width:720px;margin:0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 8px 24px #102b5510}.panel h2{font-size:18px;color:var(--navy);margin:0 0 12px}.drop{border:2px dashed #9cb5dc;border-radius:14px;background:#f7faff;padding:24px;text-align:center}.drop strong{display:block;color:var(--navy);font-size:16px}.drop p{color:var(--muted);font-size:12px;margin:6px 0 14px}.btn{border:0;border-radius:9px;padding:11px 16px;font-weight:800;background:var(--blue);color:white;cursor:pointer}.btn.secondary{background:#eaf1fc;color:#153b78}.btn.gold{background:var(--gold);color:#172746}.btn:disabled{opacity:.45;cursor:not-allowed}input[type=file]{max-width:100%}label{display:block;font-weight:700;color:#263a5c;font-size:13px;margin:12px 0 6px}select,input[type=text]{width:100%;border:1px solid #cbd8ea;border-radius:9px;padding:11px;background:#fff;color:var(--ink)}.hint{font-size:12px;color:var(--muted)}.status{margin-top:12px;padding:10px 12px;border-radius:9px;background:#eff5ff;color:#244b83;font-size:13px;min-height:40px}.progress{height:8px;background:#e7edf7;border-radius:20px;overflow:hidden;margin-top:10px}.progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#0753c7,#ffcf39);transition:width .2s}.results{margin-top:18px}.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.toolbar .btn{font-size:12px;padding:9px 12px}textarea{width:100%;min-height:320px;border:1px solid #cbd8ea;border-radius:12px;padding:15px;font:14px/1.7 ui-monospace,monospace;resize:vertical;direction:auto}.meta{display:flex;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:12px}.meta b{color:var(--navy)}.warning{background:#fff8e6;border:1px solid #f1d58a;border-radius:10px;padding:12px;color:#654b13;font-size:12px;margin-top:14px}.footer{text-align:center;color:var(--muted);font-size:12px;margin-top:22px}@media(max-width:760px){.grid{grid-template-columns:1fr}.wrap{padding:16px 12px 35px}.hero{padding:22px}.panel{padding:15px}.top{padding:12px 14px}}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -37,6 +39,7 @@
 <h2>2. Privacy & limits</h2>
 <p><b>Local OCR:</b> text recognition आपके browser में होती है। <b>Searchable PDF:</b> इसे बनाने पर चुनी हुई पूरी PDF (या image से बनी PDF) HTTPS के जरिए KAGZI OCR service को भेजी जाती है।</p>
 <label><input id="cloudConsent" type="checkbox"> मैं searchable PDF बनाने के लिए अपनी फ़ाइल secure OCR service पर भेजने की सहमति देता/देती हूँ।</label>
+<p class="hint"><a href="/auth.html?mode=login&amp;redirect=%2Focr-studio%2F">Login to KAGZI</a> जरूरी है। Local OCR और PNG export बिना login के भी चलते हैं।</p>
 <div class="warning" id="backendStatus">Searchable PDF service की उपलब्धता जाँची जा रही है। Original file को इस processing request के बाद स्थायी रूप से store करने का feature नहीं है। OCR errors संभव हैं; महत्वपूर्ण दस्तावेज़ जाँचें।</div>
 <p class="hint">Local OCR में page limit लागू होती है। Searchable PDF export पूरी original PDF के सभी pages process करता है। Cloud searchable PDF के लिए service deployment और secure configuration जरूरी है।</p>
 </section>
@@ -54,13 +57,15 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const fileInput=$('file'),start=$('start'),status=$('status'),bar=$('bar'),output=$('output');
-let selected=null,worker=null,done=0,total=0,ocrReady=false,backendReady=false;
+let selected=null,worker=null,done=0,total=0,ocrReady=false,backendReady=false,authClient=null,sessionToken="";
 if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 function say(s){status.textContent=s}
 function progress(n){bar.style.width=Math.max(0,Math.min(100,n))+'%'}
-async function checkBackend(){try{const r=await fetch('/api/ocr',{headers:{Accept:'application/json'},cache:'no-store'});const d=await r.json();backendReady=!!(r.ok&&d.available);$('backendStatus').textContent=backendReady?'Searchable PDF service उपलब्ध है। Cloud OCR केवल आपकी सहमति के बाद चलेगा।':'Searchable PDF backend अभी deploy/configure नहीं है। Local OCR और PNG export काम कर सकते हैं।';}catch(e){backendReady=false;$('backendStatus').textContent='Searchable PDF service अभी उपलब्ध नहीं है। Local OCR और PNG export उपलब्ध रहेंगे।'}$('savePdf').disabled=!(backendReady&&ocrReady&&$('cloudConsent').checked)}
-$('cloudConsent').addEventListener('change',()=>{$('savePdf').disabled=!(backendReady&&ocrReady&&$('cloudConsent').checked)});
-checkBackend();
+function updatePdfButton(){$('savePdf').disabled=!(backendReady&&sessionToken&&ocrReady&&$('cloudConsent').checked)}
+async function initAuth(){const cfg=window.KAGZI_CONFIG||{};if(!window.supabase||!cfg.SUPABASE_URL||!cfg.SUPABASE_ANON_KEY){$('backendStatus').textContent='KAGZI login service load नहीं हुई। Local OCR और PNG export उपलब्ध रहेंगे।';return}try{authClient=window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});const {data}=await authClient.auth.getSession();sessionToken=data&&data.session?data.session.access_token:'';authClient.auth.onAuthStateChange((_event,session)=>{sessionToken=session?session.access_token:'';updatePdfButton();});}catch(e){sessionToken=''}updatePdfButton()}
+async function checkBackend(){try{const r=await fetch('/api/ocr',{headers:{Accept:'application/json'},cache:'no-store'});const d=await r.json();backendReady=!!(r.ok&&d.available);$('backendStatus').textContent=backendReady?(sessionToken?'Searchable PDF service और KAGZI login उपलब्ध हैं। Cloud OCR केवल आपकी सहमति के बाद चलेगा।':'Searchable PDF service उपलब्ध है। Cloud export के लिए पहले KAGZI में login करें।'):'Searchable PDF backend अभी deploy/configure नहीं है। Local OCR और PNG export काम कर सकते हैं।';}catch(e){backendReady=false;$('backendStatus').textContent='Searchable PDF service अभी उपलब्ध नहीं है। Local OCR और PNG export उपलब्ध रहेंगे।'}updatePdfButton()}
+$('cloudConsent').addEventListener('change',updatePdfButton);
+initAuth().then(checkBackend);
 fileInput.addEventListener('change',()=>{
  selected=fileInput.files&&fileInput.files[0]||null;
  output.value='';ocrReady=false;$('confidence').textContent='—';$('processed').textContent='0';$('copy').disabled=true;$('download').disabled=true;$('savePdf').disabled=true;$('savePng').disabled=true;progress(0);
@@ -140,7 +145,7 @@ async function renderSourcePages(onPage){
  }
 }
 $('savePdf').addEventListener('click',async()=>{
- if(!ocrReady||!backendReady||!$('cloudConsent').checked)return;
+ if(!ocrReady||!backendReady||!sessionToken||!$('cloudConsent').checked)return;
  $('savePdf').disabled=true;
  try{
   let uploadFile=selected;
@@ -155,14 +160,14 @@ $('savePdf').addEventListener('click',async()=>{
   }
   const form=new FormData();form.append('file',uploadFile);form.append('language',$('language').value);form.append('consent','yes');
   say('Secure OCR service पर searchable PDF तैयार हो रही है…');
-  const response=await fetch('/api/ocr',{method:'POST',body:form,cache:'no-store'});
+  const response=await fetch('/api/ocr',{method:'POST',headers:{Authorization:'Bearer '+sessionToken},body:form,cache:'no-store'});
   if(!response.ok){let msg='Searchable PDF नहीं बन सकी।';try{const d=await response.json();msg=d.error||msg}catch{}throw new Error(msg)}
   const blob=await response.blob();
   if(blob.size<5||blob.type!=='application/pdf')throw new Error('OCR service ने valid PDF नहीं लौटाई।');
   const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=selected.name.replace(/\.[^.]+$/,'')+'-searchable.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);
   say('Searchable PDF तैयार है। Original page appearance और text layer की जाँच की गई है।');
  }catch(e){say(e.message||'Searchable PDF export असफल रहा।')}
- finally{$('savePdf').disabled=!(backendReady&&ocrReady&&$('cloudConsent').checked);$('savePng').disabled=!ocrReady}
+ finally{updatePdfButton();$('savePng').disabled=!ocrReady}
 });
 $('savePng').addEventListener('click',async()=>{
  if(!ocrReady)return;
@@ -178,7 +183,7 @@ $('savePng').addEventListener('click',async()=>{
   a.href=url;a.download=count===1?(selected.name.replace(/\.[^.]+$/,'')||'kagzi-document')+'.png':(selected.name.replace(/\.[^.]+$/,'')||'kagzi-document')+'-pages-png.zip';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);
   say(count>1?count+' PNG pages ZIP में तैयार हैं।':'PNG image तैयार है।');
  }catch(e){say('PNG export नहीं हो पाया: '+e.message)}
- finally{$('savePdf').disabled=!(backendReady&&ocrReady&&$('cloudConsent').checked);$('savePng').disabled=!ocrReady}
+ finally{updatePdfButton();$('savePng').disabled=!ocrReady}
 });
 $('clear').addEventListener('click',()=>{output.value='';progress(0);$('confidence').textContent='—';$('processed').textContent='0';$('copy').disabled=true;$('download').disabled=true;$('savePdf').disabled=true;$('savePng').disabled=true;ocrReady=false;say('Result साफ कर दिया गया।')});
 })();
