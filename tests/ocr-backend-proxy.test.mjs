@@ -31,7 +31,7 @@ test('OCR rejects cross-origin uploads', async () => {
 });
 
 test('OCR requires explicit cloud-processing consent', async () => {
-  const response = await onRequest({ request: makeRequest({ consent: 'no' }), env: { OCR_BACKEND_URL: 'https://ocr.example', OCR_BACKEND_TOKEN: 'secret' } });
+  const response = await onRequest({ request: makeRequest({ consent: 'no' }), env });
   assert.equal(response.status, 400);
 });
 
@@ -84,7 +84,7 @@ test('OCR rejects a backend response that is not a PDF', async () => {
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async (url) => String(url) === 'https://project.supabase.co/auth/v1/user' ? authResponse() : new Response('not a PDF', { status: 200 });
   try {
-    const response = await onRequest({ request: makeRequest(), env: { OCR_BACKEND_URL: 'https://ocr.example', OCR_BACKEND_TOKEN: 'secret-token' } });
+    const response = await onRequest({ request: makeRequest(), env });
     assert.equal(response.status, 502);
     assert.equal((await response.json()).code, 'OCR_INVALID_OUTPUT');
   } finally {
