@@ -4,7 +4,7 @@ This service creates a searchable PDF while retaining the source page appearance
 
 ## Supported language packs
 
-Initial allowlist: English (`eng`), Hindi (`hin`), Arabic (`ara`), Simplified Chinese (`chi_sim`) and Spanish (`spa`). Multi-language combinations are intentionally not enabled until language-pair accuracy is tested.
+Initial allowlist: English (`eng`), Hindi (`hin`), Arabic (`ara`), Simplified Chinese (`chi_sim`), Spanish (`spa`), plus English-Hindi, English-Arabic, English-Chinese and English-Spanish language pairs. Mixed-language accuracy must still be validated against representative documents.
 
 ## Run locally
 
@@ -42,6 +42,7 @@ Do not put the token in frontend JavaScript or commit it to Git.
 - Existing text pages are skipped (`--skip-text`).
 - No image optimization or deskew is enabled; the aim is to avoid unnecessary visual changes.
 - Strict PDF parsing, page-count preservation and non-empty text-layer checks before delivery.
+- Password-protected and digitally signed PDFs are rejected rather than silently altered.
 - No application-level document archive, database, or object storage is used by this service.
 
 ## Important limitations
